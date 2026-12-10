@@ -29,8 +29,34 @@ With a USB cable you can also run `adb install -r release\LiteSocial-<version>.a
 
 ## Install on your iPhone
 
-There's no App Store version: you build Lite Social on a Mac and install it over a cable, with your Apple ID (a
-free one works).
+There's no App Store version. Either install the release with SideStore (no Mac needed), or build it on a Mac and
+install it over a cable. Both work with a free Apple ID and need iOS 16.4 or later.
+
+### With SideStore
+
+[SideStore](https://sidestore.io) installs the IPA from the GitHub release and signs it with your own Apple ID. A
+computer (Windows, Mac or Linux) is needed once, to put SideStore on the iPhone. SideStore's own guide:
+https://docs.sidestore.io/docs/installation/install
+
+1. On the computer, install **iloader** from https://iloader.app (on Windows, install iTunes first). Connect the
+   iPhone with a cable, unlock it and tap **Trust**.
+2. In iloader, sign in with your Apple ID, select the iPhone and choose **Install SideStore (Stable)**.
+3. On the iPhone: **Settings → General → VPN & Device Management** → your Apple ID → **Trust** (on iOS 18: **Allow &
+   Restart**). Then **Settings → Privacy & Security → Developer Mode** → on, and restart when asked.
+4. Install **LocalDevVPN** from the App Store, open it and tap **Connect** (allow the VPN configuration). SideStore
+   needs it connected whenever it installs or refreshes an app.
+5. Open SideStore, sign in with the same Apple ID, go to **My Apps** and tap the **7 DAYS** counter next to SideStore
+   (accept if it offers to refresh or make a new certificate).
+6. In Safari, open https://github.com/jarod85/SocialLiteClone/releases/latest and download `LiteSocial-<version>.ipa`.
+   In SideStore → **My Apps** → **+**, pick it from Downloads.
+7. Open Lite Social, tap Instagram and log in on Instagram's own login page.
+
+With a free Apple ID, apps stay signed for **7 days**. SideStore refreshes them on the phone (Wi-Fi, LocalDevVPN
+connected); you can also tap the counter in **My Apps**. A free Apple ID allows 3 sideloaded apps at a time,
+SideStore included. There are no in-app updates on the iPhone: download the new IPA from the latest release and
+install it the same way (step 6), over the installed one.
+
+### Built on a Mac over a cable
 
 1. On the Mac, install **Xcode** from the App Store, open it once and let it install the iOS platform. Install
    CocoaPods (`brew install cocoapods`), clone this repository and run `npm install` in it.
@@ -223,7 +249,8 @@ modules/youtube/       Native Android module: NewPipe Extractor, DASH playback m
 modules/app-updater/   Native Android module: downloads, verifies and installs app updates
 rules/rules.json       Blocking rules: bundled with the app AND fetched remotely
 scripts/               build-engine.js (bundles the injected script), build-android.ps1 / .sh (builds the APK
-                       on Windows / macOS), publish-release.ps1 / .sh (publishes it as an update)
+                       on Windows / macOS), build-ios.sh (builds the unsigned IPA on a Mac), publish-release.ps1
+                       / .sh (publishes them as an update)
 tests/                 Jest tests (route matching, navigation policy, CSS, rules validation, engine in jsdom)
 docs/TESTING_CHECKLIST.md
 ```
@@ -319,6 +346,11 @@ New versions go out as GitHub Releases, and the app installs them itself:
 2. `powershell -ExecutionPolicy Bypass -File scripts\build-android.ps1` (macOS: `scripts/build-android.sh`)
 3. `powershell -ExecutionPolicy Bypass -File scripts\publish-release.ps1 -Notes "What changed"`
    (macOS: `scripts/publish-release.sh --notes "What changed"`)
+
+For iPhones, also build the IPA on a Mac with `scripts/build-ios.sh` (Xcode, CocoaPods, `npm install` done) before
+step 3: it writes an unsigned `release/LiteSocial-<version>.ipa`, and `publish-release.sh` uploads it next to the APK.
+If the release was published without it (e.g. from Windows), build it and run `scripts/publish-release.sh` again to
+add it. SideStore signs it on each iPhone, so no Apple Developer account is needed.
 
 On the phone, Lite Social checks GitHub a few times a day (and from **Settings → App updates → Check for updates**).
 When there's a newer version, the start screen shows "Lite Social X is available" → **Install update**: it downloads
@@ -450,8 +482,8 @@ Said plainly, so nothing is oversold:
   sync with YouTube's). Age-restricted videos don't play.
 - **YouTube on iPhone** uses the client constants in `src/features/youtube/innertube/clients.ts` (taken from NewPipe
   Extractor). When YouTube changes or blocks that client, update them from NewPipe Extractor's current ones.
-- **iPhone installs** last 7 days with a free Apple ID and get no in-app updates (see
-  [Install on your iPhone](#install-on-your-iphone)).
+- **iPhone installs** last 7 days with a free Apple ID (SideStore refreshes them on the phone) and get no in-app
+  updates (see [Install on your iPhone](#install-on-your-iphone)).
 - **MP3 conversion takes a moment.** It runs on the phone's CPU (a 4-minute song takes roughly 10–30 seconds).
 - **It's not a device-level blocker.** The Instagram and YouTube apps and websites still work outside Lite Social. Blocking
   those needs Screen Time (iOS) or Accessibility/VPN (Android) APIs, a separate project.
